@@ -494,7 +494,9 @@ Tras instalarlo, el servicio queda arrancado y habilitado (se inicia solo con la
 | `/var/www/html` | *DocumentRoot*: la carpeta cuyas páginas se publican |
 | `/etc/apache2/apache2.conf` | Configuración general |
 | `/etc/apache2/sites-available/` | Sitios (*VirtualHost*) definidos; se activan con `a2ensite` |
+| `/etc/apache2/sites-enabled/` | Sitios (*VirtualHost*) habilitados; se muestran los ya activados |
 | `/etc/apache2/mods-available/` | Módulos disponibles; se activan con `a2enmod` |
+| `/etc/apache2/mods-enabled/` | Módulos activos; se muestran los ya activados |
 | `/etc/apache2/conf-available/` | Configuraciones extra; se activan con `a2enconf` |
 | `/var/log/apache2/` | Registros de accesos y errores |
 
@@ -774,42 +776,45 @@ apache2ctl -M
 # Podemos añadir un "| grep nombre-módulo":
 apache2ctl -M | grep access_compat
 
+# Comprobacion de modulos disponibles para activar:
+ls -la /etc/apache2/mods-available/ | grep nombre_modulo
+
 # Si un módulo no está instalado lo añadimos con:
 sudo apt install nombre_modulo
 
-# Una vez instalado hay que instalarlo:
+# Una vez instalado/comprobado hay que activarlo:
 sudo a2enmod nombre_modulo
 
 # Y reinicimos el servicio de apache:
 sudo systemctl restart apache2
 ```
 
-| Modulo | Instalado por defecto | Descripción |
-|---|---|---|
-|access_compat|Si|Mantiene compatibilidad con directivas antiguas de control de acceso de Apache 2.2|
-|auth_basic|Si|Habilita la autenticación HTTP básica|
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
+| Modulo | Instalado por defecto |Habilitado por defecto|Descripción |
+|---|---|---|---|
+|access_compat|Si|Si|Mantiene compatibilidad con directivas antiguas de control de acceso de Apache 2.2|
+|auth_basic|Si|Si|Habilita la autenticación HTTP básica|
+|proxy_fcgi|Si|No|Conecta Apache con servidores FastCGI (muy habitual para ejecutar PHP mediante PHP-FPM)|
+|authn_core|Si|Si|Provee la funcionalidad central de autenticación|
+|authz_core|Si|Si|Provee la funcionalidad central de autorización|
+|autoindex|Si|Si|Genera automáticamente un listado HTML de archivos y carpetas cuando se accede a un directorio que no tiene un archivo índice|
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
 
 
 ## 4. Servicio: PHP-FPM
