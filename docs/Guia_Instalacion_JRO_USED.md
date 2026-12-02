@@ -49,42 +49,61 @@ Todos los valores que se usan en la guía, reunidos en un solo sitio:
 
 ## Índice de contenidos
 
-- [1. Configuración inicial](#1-configuración-inicial)
-  - [1.1. Preparación de la máquina virtual (VirtualBox)](#11-preparación-de-la-máquina-virtual-virtualbox)
-  - [1.2. Instalación del sistema operativo (Ubuntu Server)](#12-instalación-del-sistema-operativo-ubuntu-server)
-  - [1.3. Configuración de red definitiva (Netplan: clase y casa)](#13-configuración-de-red-definitiva-netplan-clase-y-casa)
-  - [1.4. Actualización, nombre, zona horaria, SSH, cortafuegos y antivirus](#14-actualización-nombre-zona-horaria-ssh-cortafuegos-y-antivirus)
-  - [1.5. Comprobación de la configuración inicial](#15-comprobación-de-la-configuración-inicial)
-- [2. Cuentas de administración](#2-cuentas-de-administración)
-  - [2.1. Cuentas administradoras (miadmin y miadmin2)](#21-cuentas-administradoras-miadmin-y-miadmin2)
-  - [2.2. Comprobación de cuentas y permisos](#22-comprobación-de-cuentas-y-permisos)
-- [3. Servicio: Apache](#3-servicio-apache)
-  - [3.1. Instalación de Apache](#31-instalación-de-apache)
-  - [3.2. Configuración de Apache](#32-configuración-de-apache)
-  - [3.3. Monitorización de Apache](#33-monitorización-de-apache)
-  - [3.4. Mantenimiento de Apache](#34-mantenimiento-de-apache)
-- [4. Servicio: PHP-FPM](#4-servicio-php-fpm)
-  - [4.1. Instalación de PHP-FPM](#41-instalación-de-php-fpm)
-  - [4.2. Configuración de PHP-FPM](#42-configuración-de-php-fpm)
-  - [4.3. Monitorización de PHP-FPM](#43-monitorización-de-php-fpm)
-  - [4.4. Mantenimiento de PHP-FPM](#44-mantenimiento-de-php-fpm)
-- [5. Servicio: MariaDB](#5-servicio-mariadb)
-  - [5.1. Instalación de MariaDB](#51-instalación-de-mariadb)
-  - [5.2. Configuración de MariaDB](#52-configuración-de-mariadb)
-  - [5.3. Monitorización de MariaDB](#53-monitorización-de-mariadb)
-  - [5.4. Mantenimiento de MariaDB](#54-mantenimiento-de-mariadb)
-- [6. Software: phpMyAdmin](#6-software-phpmyadmin)
-  - [6.1. Instalación de phpMyAdmin](#61-instalación-de-phpmyadmin)
-  - [6.2. Configuración de phpMyAdmin](#62-configuración-de-phpmyadmin)
-  - [6.3. Ejemplo de uso de phpMyAdmin](#63-ejemplo-de-uso-de-phpmyadmin)
-- [7. Software: Xdebug](#7-software-xdebug)
-  - [7.1. Instalación de Xdebug](#71-instalación-de-xdebug)
-  - [7.2. Configuración de Xdebug](#72-configuración-de-xdebug)
-  - [7.3. Ejemplo de uso de Xdebug](#73-ejemplo-de-uso-de-xdebug)
-- [8. Cuentas de desarrollo](#8-cuentas-de-desarrollo)
-  - [8.1. Usuario operador web (operadorweb)](#81-usuario-operador-web-operadorweb)
-  - [8.2. Enjaulamiento de usuarios (SFTP)](#82-enjaulamiento-de-usuarios-sftp)
-  - [8.3. Comprobación de las cuentas de desarrollo](#83-comprobación-de-las-cuentas-de-desarrollo)
+- [USED – Ubuntu Server](#used--ubuntu-server)
+  - [Ficha de la máquina](#ficha-de-la-máquina)
+  - [Índice de contenidos](#índice-de-contenidos)
+  - [1. Configuración inicial](#1-configuración-inicial)
+    - [1.1. Preparación de la máquina virtual (VirtualBox)](#11-preparación-de-la-máquina-virtual-virtualbox)
+    - [1.2. Instalación del sistema operativo (Ubuntu Server)](#12-instalación-del-sistema-operativo-ubuntu-server)
+    - [1.3. Configuración de red definitiva (Netplan: clase y casa)](#13-configuración-de-red-definitiva-netplan-clase-y-casa)
+    - [1.4. Actualización, nombre, zona horaria, SSH, cortafuegos y antivirus](#14-actualización-nombre-zona-horaria-ssh-cortafuegos-y-antivirus)
+    - [1.5. Comprobación de la configuración inicial](#15-comprobación-de-la-configuración-inicial)
+  - [2. Cuentas de administración](#2-cuentas-de-administración)
+    - [2.1. Cuentas administradoras (miadmin y miadmin2)](#21-cuentas-administradoras-miadmin-y-miadmin2)
+    - [2.2. Comprobación de cuentas y permisos](#22-comprobación-de-cuentas-y-permisos)
+  - [3. Servicio: Apache](#3-servicio-apache)
+    - [3.1. Instalación de Apache](#31-instalación-de-apache)
+    - [3.2. Configuración de Apache](#32-configuración-de-apache)
+      - [3.2.1. Cortafuegos y módulos](#321-cortafuegos-y-módulos)
+      - [3.2.2. Nombre del servidor (ServerName)](#322-nombre-del-servidor-servername)
+      - [3.2.3. Página de error personalizada](#323-página-de-error-personalizada)
+      - [3.2.4. Sitio HTTP (puerto 80)](#324-sitio-http-puerto-80)
+      - [3.2.5. Certificado y clave autofirmados](#325-certificado-y-clave-autofirmados)
+      - [3.2.6. Sitio HTTPS (puerto 443)](#326-sitio-https-puerto-443)
+      - [3.2.7. Redirección de HTTP a HTTPS](#327-redirección-de-http-a-https)
+      - [3.2.8. Validar y aplicar](#328-validar-y-aplicar)
+    - [3.3. Monitorización de Apache](#33-monitorización-de-apache)
+    - [3.4. Mantenimiento de Apache](#34-mantenimiento-de-apache)
+    - [3.5. Modulos instalados en sincronización con explotación](#35-modulos-instalados-en-sincronización-con-explotación)
+  - [4. Servicio: PHP-FPM](#4-servicio-php-fpm)
+    - [4.1. Instalación de PHP-FPM](#41-instalación-de-php-fpm)
+    - [4.2. Configuración de PHP-FPM](#42-configuración-de-php-fpm)
+      - [4.2.1. Integración con Apache](#421-integración-con-apache)
+      - [4.2.2. Ajustes para desarrollo](#422-ajustes-para-desarrollo)
+    - [4.3. Monitorización de PHP-FPM](#43-monitorización-de-php-fpm)
+    - [4.4. Mantenimiento de PHP-FPM](#44-mantenimiento-de-php-fpm)
+  - [5. Servicio: MariaDB](#5-servicio-mariadb)
+    - [5.1. Instalación de MariaDB](#51-instalación-de-mariadb)
+    - [5.2. Configuración de MariaDB](#52-configuración-de-mariadb)
+      - [5.2.1. Instalación segura](#521-instalación-segura)
+      - [5.2.2. Creación del usuario administrador](#522-creación-del-usuario-administrador)
+      - [5.2.3. Permitir conexiones desde la red](#523-permitir-conexiones-desde-la-red)
+      - [5.2.4. Abrir el puerto en el cortafuegos](#524-abrir-el-puerto-en-el-cortafuegos)
+      - [5.2.5. Extensión de MySQL/MariaDB para PHP](#525-extensión-de-mysqlmariadb-para-php)
+    - [5.3. Monitorización de MariaDB](#53-monitorización-de-mariadb)
+    - [5.4. Mantenimiento de MariaDB](#54-mantenimiento-de-mariadb)
+  - [6. Software: phpMyAdmin](#6-software-phpmyadmin)
+    - [6.1. Instalación de phpMyAdmin](#61-instalación-de-phpmyadmin)
+    - [6.2. Configuración de phpMyAdmin](#62-configuración-de-phpmyadmin)
+    - [6.3. Ejemplo de uso de phpMyAdmin](#63-ejemplo-de-uso-de-phpmyadmin)
+  - [7. Software: Xdebug](#7-software-xdebug)
+    - [7.1. Instalación de Xdebug](#71-instalación-de-xdebug)
+    - [7.2. Configuración de Xdebug](#72-configuración-de-xdebug)
+    - [7.3. Ejemplo de uso de Xdebug](#73-ejemplo-de-uso-de-xdebug)
+  - [8. Cuentas de desarrollo](#8-cuentas-de-desarrollo)
+    - [8.1. Usuario operador web (operadorweb)](#81-usuario-operador-web-operadorweb)
+    - [8.2. Enjaulamiento de usuarios (SFTP)](#82-enjaulamiento-de-usuarios-sftp)
+    - [8.3. Comprobación de las cuentas de desarrollo](#83-comprobación-de-las-cuentas-de-desarrollo)
 
 ---
 
@@ -741,6 +760,57 @@ Cuando caduque, se repite el comando `openssl req …` del apartado 3.2.5 y se e
 **Si Apache no arranca:** `sudo apache2ctl configtest` indica el archivo y la línea del error; `sudo journalctl -u apache2 -n 30` muestra el motivo del fallo.
 
 ---
+
+### 3.5. Modulos instalados en sincronización con explotación
+
+Para sincronizar la configuración del servidor de explotación con el de producción tenemos una lista de módulos instalados en explotación que tenemos que sincronizar con esta máquina de producción, a continuación mostramos la lista de los módulos a instalar/comprobar:
+
+![Listado de modulos](./images/listadoModulos.png)
+
+```bash
+# Comprobación de los módulos instalados:
+apache2ctl -M
+
+# Podemos añadir un "| grep nombre-módulo":
+apache2ctl -M | grep access_compat
+
+# Si un módulo no está instalado lo añadimos con:
+sudo apt install nombre_modulo
+
+# Una vez instalado hay que instalarlo:
+sudo a2enmod nombre_modulo
+
+# Y reinicimos el servicio de apache:
+sudo systemctl restart apache2
+```
+
+| Modulo | Instalado por defecto | Descripción |
+|---|---|---|
+|access_compat|Si|Mantiene compatibilidad con directivas antiguas de control de acceso de Apache 2.2|
+|auth_basic|Si|Habilita la autenticación HTTP básica|
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+
 
 ## 4. Servicio: PHP-FPM
 
