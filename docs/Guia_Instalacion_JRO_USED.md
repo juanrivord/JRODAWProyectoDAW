@@ -82,6 +82,7 @@ Todos los valores que se usan en la guía, reunidos en un solo sitio:
       - [4.2.2. Ajustes para desarrollo](#422-ajustes-para-desarrollo)
     - [4.3. Monitorización de PHP-FPM](#43-monitorización-de-php-fpm)
     - [4.4. Mantenimiento de PHP-FPM](#44-mantenimiento-de-php-fpm)
+    - [4.5. Extensiones instaladas en sincronización con explotación](#45-extensiones-instaladas-en-sincronización-con-explotación)
   - [5. Servicio: MariaDB](#5-servicio-mariadb)
     - [5.1. Instalación de MariaDB](#51-instalación-de-mariadb)
     - [5.2. Configuración de MariaDB](#52-configuración-de-mariadb)
@@ -797,24 +798,26 @@ sudo systemctl restart apache2
 |authn_core|Si|Si|Provee la funcionalidad central de autenticación|
 |authz_core|Si|Si|Provee la funcionalidad central de autorización|
 |autoindex|Si|Si|Genera automáticamente un listado HTML de archivos y carpetas cuando se accede a un directorio que no tiene un archivo índice|
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
+|cgi|Si|No|Permite ejecutar scripts CGI tradicionales|
+|cgid|Si|Si|Versión de CGI pensada para servidores multiproceso/multihilo|
+|deflate|Si|Si|Comprime respuestas (como HTML, CSS, JS o JSON) usando gzip/deflate antes de enviarlas al navegador si el cliente lo soporta.|
+|dir|Si|Si|Encargado de gestionar los archivos índice de los directorios y de añadir la barra diagonal final|
+|fcgid|No|No|Gestiona aplicaciones FastCGI|
+|filter|Si|Si|Proporciona una infraestructura de filtros para procesar el flujo de entrada o salida de datos en cadena|
+|headers|Si|No|Permite añadir, modificar o eliminar cabeceras HTTP de petición o respuesta|
+|include|Si|No|Habilita SSI (Server Side Includes)|
+|negotiation|Si|Si|Gestiona la negociación de contenido (Content Negotiation), permitiendo servir distintos formatos o idiomas de un mismo recurso según lo que pida el cliente|
+|passenger|No|No|Integra Phusion Passenger, un servidor de aplicaciones muy usado para desplegar apps web en Ruby (Rails), Python, Node.js o Meteor directamente detrás de Apache.|
+|proxy|Si|Si|Permite reenviar peticiones de los clientes hacia otro servidor o servicio backend y devolver la respuesta|
+|proxy_http|Si|No|Añade soporte para hacer proxy inverso usando el protocolo HTTP/HTTPS hacia otro servidor o puerto|
+|proxy_lock|No|No|Gestiona mecanismos de bloqueo/sincronización para operaciones internas de proxy|
+|proxy_wstunnel|Si|No|Permite hacer túnel de proxy para conexiones WebSocket|
+|reqtimeout|Si|Si|Limita el tiempo máximo para leer las cabeceras y el cuerpo de la petición del cliente|
+|rewrite|Si|Si|Permite reescribir URLs y realizar redirecciones mediante reglas y expresiones regulares|
+|setenvif|Si|Si|Establece variables de entorno internas de Apache de forma condicional según coincidan expresiones regulares con cabeceras HTTP, el User-Agent, el método, etc., para que otros módulos las aprovechen|
+|socache_shmcb|Si|Si|Provee una caché de objetos en memoria compartida (Shared Memory Cyclic Buffer), útil para almacenar datos rápidos compartidos entre procesos/hilos|
+|suexec|Si|No|Permite ejecutar programas CGI o ciertos ejecutables bajo el usuario y grupo del propietario correspondiente en lugar del usuario general del servidor web, reforzando el aislamiento|
+|userdir|Si|No|Permite servir contenidos desde carpetas de usuario mediante URLs del tipo http://dominio/~usuario/ si está habilitado en la configuración|
 
 
 ## 4. Servicio: PHP-FPM
@@ -955,6 +958,98 @@ Reglas a recordar:
 - **Todo cambio en la configuración de PHP o en sus extensiones exige reiniciar `php8.5-fpm`**, no Apache. Es el olvido más habitual: se cambia un valor, se reinicia Apache y "no funciona".
 - Para volver a los valores originales basta con borrar `/etc/php/8.5/fpm/conf.d/99-desarrollo.ini` y reiniciar el servicio.
 - Si la máquina pasara a producción: `display_errors = Off` y los errores se consultan en los registros.
+
+---
+
+### 4.5. Extensiones instaladas en sincronización con explotación
+
+Para sincronizar la configuración del servidor de explotación con el de producción tenemos una lista de extensiones de PHP 8.5 activas en explotación (controlador *8.5.13 Aplicación FPM*) que tenemos que sincronizar con esta máquina. A continuación mostramos la lista de las extensiones a instalar/comprobar:
+
+![Listado de extensiones PHP](./images/listadoModulosFPM.png)
+
+```bash
+# Comprobación de las extensiones cargadas por PHP (CLI):
+php -m
+
+# Podemos añadir un "| grep nombre-extensión":
+php -m | grep -i bcmath
+
+# Comprobación de las extensiones que usa PHP-FPM (la web):
+ls -la /etc/php/8.5/fpm/conf.d/
+
+# Comprobación de las extensiones disponibles para activar:
+ls -la /etc/php/8.5/mods-available/ | grep nombre_extension
+
+# Si una extensión no está instalada buscamos su paquete y la añadimos con:
+apt search php8.5-nombre_paquete
+sudo apt install php8.5-nombre_paquete -y
+
+# Una vez instalada/comprobada hay que activarla (para FPM y CLI):
+sudo phpenmod nombre_extension
+
+# Si una extensión debe estar desactivada (como en explotación):
+sudo phpdismod nombre_extension
+
+# Y reiniciamos el servicio de PHP-FPM (no Apache):
+sudo systemctl restart php8.5-fpm
+```
+
+**Instalación de todas las extensiones de una vez.** Varias extensiones comparten paquete (por ejemplo `php8.5-xml` aporta `dom`, `xmlreader`, `xmlwriter` y `xsl`), por lo que basta con instalar estos paquetes:
+
+```bash
+sudo apt install php8.5-bcmath php8.5-curl php8.5-dba php8.5-xml php8.5-enchant \
+  php8.5-gd php8.5-imagick php8.5-intl php8.5-ldap php8.5-mbstring php8.5-mysql \
+  php8.5-odbc php8.5-pgsql php8.5-sqlite3 php8.5-redis php8.5-soap php8.5-tidy \
+  php8.5-zip -y
+
+# snmp está DESACTIVADA en explotación: si estuviera instalada, se desactiva
+sudo phpdismod snmp
+
+sudo systemctl restart php8.5-fpm
+```
+
+> **imap y pspell.** Desde PHP 8.4 ya no forman parte del núcleo de PHP: se distribuyen como paquetes **PECL**. Si `apt search php8.5-imap` / `apt search php8.5-pspell` no devuelve resultados, se instalan con `sudo pecl install imap` / `sudo pecl install pspell` (requiere `php8.5-dev` y las librerías de desarrollo correspondientes), se crea su `.ini` en `/etc/php/8.5/mods-available/` y se activan con `phpenmod`.
+
+| Extensión | Instalada por defecto | Habilitada en explotación | Paquete | Descripción |
+|---|---|---|---|---|
+|bcmath|No|Si|php8.5-bcmath|Matemáticas de precisión arbitraria (números muy grandes o con muchos decimales)|
+|curl|No|Si|php8.5-curl|Permite hacer peticiones HTTP/HTTPS, FTP, etc. a otros servidores desde PHP|
+|dba|No|Si|php8.5-dba|Acceso a bases de datos tipo clave-valor (estilo Berkeley DB)|
+|dom|No|Si|php8.5-xml|Manipulación de documentos XML/HTML mediante la API DOM|
+|enchant|No|Si|php8.5-enchant|Corrección ortográfica usando la librería Enchant|
+|fileinfo|Si|Si|php8.5-common|Detecta el tipo MIME de un archivo a partir de su contenido|
+|gd|No|Si|php8.5-gd|Creación y manipulación de imágenes (miniaturas, captchas, gráficos)|
+|imagick|No|Si|php8.5-imagick|Manipulación avanzada de imágenes usando ImageMagick|
+|imap|No|Si|PECL (desde PHP 8.4)|Acceso a buzones de correo mediante IMAP, POP3 y NNTP|
+|intl|No|Si|php8.5-intl|Internacionalización: formatos de fechas, números, monedas e idiomas|
+|ldap|No|Si|php8.5-ldap|Acceso a servidores de directorio LDAP (por ejemplo, Active Directory)|
+|mbstring|No|Si|php8.5-mbstring|Manejo de cadenas multibyte (UTF-8); imprescindible para textos con tildes y ñ|
+|mysqli|No|Si|php8.5-mysql|Conexión a MySQL/MariaDB (ya instalada en el apartado 5.2.5)|
+|mysqlnd|No|Si|php8.5-mysql|Controlador nativo de MySQL que usan mysqli y pdo_mysql|
+|odbc|No|Si|php8.5-odbc|Conexión a bases de datos mediante ODBC|
+|pdo|Si|Si|php8.5-common|Capa de acceso a bases de datos común (PHP Data Objects)|
+|pdo_mysql|No|Si|php8.5-mysql|Controlador PDO para MySQL/MariaDB|
+|pdo_odbc|No|Si|php8.5-odbc|Controlador PDO para ODBC|
+|pdo_pgsql|No|Si|php8.5-pgsql|Controlador PDO para PostgreSQL|
+|pdo_sqlite|No|Si|php8.5-sqlite3|Controlador PDO para SQLite|
+|pgsql|No|Si|php8.5-pgsql|Conexión a bases de datos PostgreSQL|
+|phar|Si|Si|php8.5-common|Permite empaquetar y ejecutar aplicaciones PHP en un único archivo `.phar` (por ejemplo, Composer)|
+|posix|Si|Si|php8.5-common|Acceso a funciones POSIX del sistema (usuarios, procesos, permisos)|
+|pspell|No|Si|PECL (desde PHP 8.4)|Corrección ortográfica usando la librería Aspell|
+|redis|No|Si|php8.5-redis|Cliente para el servidor de caché Redis (sesiones, caché de datos)|
+|snmp|No|**No**|php8.5-snmp|Gestión de dispositivos de red mediante SNMP. **Desactivada en explotación: no se instala**|
+|soap|No|Si|php8.5-soap|Cliente y servidor de servicios web SOAP|
+|sodium|Si|Si|Integrada en PHP|Criptografía moderna (cifrado, firmas, hash de contraseñas) con libsodium|
+|sqlite3|No|Si|php8.5-sqlite3|Acceso a bases de datos SQLite|
+|sysvmsg|Si|Si|php8.5-common|Colas de mensajes System V entre procesos|
+|sysvsem|Si|Si|php8.5-common|Semáforos System V para sincronizar procesos|
+|sysvshm|Si|Si|php8.5-common|Memoria compartida System V entre procesos|
+|tidy|No|Si|php8.5-tidy|Limpia, corrige y formatea código HTML|
+|xdebug|No|**No**|php8.5-xdebug|Depuración y análisis de código. **Desactivada en explotación**; en esta máquina de desarrollo sí se activa (apartado 7)|
+|xmlreader|No|Si|php8.5-xml|Lectura de XML en modo secuencial (ideal para archivos grandes)|
+|xmlwriter|No|Si|php8.5-xml|Escritura de documentos XML en modo secuencial|
+|xsl|No|Si|php8.5-xml|Transformaciones XSLT sobre documentos XML|
+|zip|No|Si|php8.5-zip|Lectura y creación de archivos comprimidos `.zip`|
 
 ---
 
