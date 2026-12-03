@@ -1,17 +1,29 @@
+<?php
+/**
+ * Proyecto DAW - Indice de la asignatura.
+ *
+ * Indice de la asignatura Despliegue de Aplicaciones Web con un apartado por unidad
+ * y enlaces a la documentacion del entorno de despliegue.
+ *
+ * @author Juan Rivera Ordóñez
+ * @since 27/10/2026
+ * @version Última revisión: 03/12/2026
+ */
+?>
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DWES. Juan Rivera Ordoñez</title>
+    <title>DAW. Juan Rivera Ordoñez</title>
     <link rel="stylesheet" href="./webroot/css/indice.css">
     <script src="./webroot/script/script.js"></script>
 </head>
 
 <body>
     <header id="inicio">
-            <img src="./webroot/images/logo.png" alt="Logo de I.E.S. Los Sauces" class="logo">
+        <img src="./webroot/images/logo.png" alt="Logo de I.E.S. Los Sauces" class="logo">
         <h1>PROYECTO DAW JUAN RIVERA ORDÓÑEZ</h1>
     </header>
 
